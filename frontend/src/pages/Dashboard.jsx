@@ -238,9 +238,11 @@ export default function Dashboard() {
             <span className="kpi-label">Today's Admissions</span>
           </div>
           <div className="kpi-value" style={{ color: '#7c3aed' }}>
-            {capacity?.estimated_potential_bed_day_impact ? Math.round(capacity.estimated_potential_bed_day_impact * 90) : 56}
+            {(Math.round((totalPatients || 13998) / 365) + (data.new_intake_today || 0)).toLocaleString()}
           </div>
-          <div className="kpi-sub">Transitional care impact target</div>
+          <div className="kpi-sub">
+            Daily avg • {capacity?.estimated_potential_bed_day_impact ? `${Math.round(capacity.estimated_potential_bed_day_impact)} bed-days saved` : 'Transitional care target'}
+          </div>
         </div>
       </div>
 

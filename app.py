@@ -1004,6 +1004,10 @@ def get_dashboard():
         GROUP BY age_group ORDER BY age_group
     """).fetchall()
 
+    new_intake_today = cur.execute(
+        "SELECT COUNT(*) FROM patients WHERE id > 13998 AND date(created_at) = date('now')"
+    ).fetchone()[0] or 0
+
     conn.close()
 
     metrics = {}
@@ -1020,6 +1024,7 @@ def get_dashboard():
         "fairness_race": rows_to_list(race_rows),
         "fairness_age": rows_to_list(age_rows),
         "metrics": metrics,
+        "new_intake_today": new_intake_today,
     }
 
 # ── Bed Capacity Estimate (Renamed: Estimated Potential Bed-Day Impact) ────────
