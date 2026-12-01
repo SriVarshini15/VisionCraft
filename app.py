@@ -15,11 +15,12 @@ from pydantic import BaseModel
 import uvicorn
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
-DB_PATH    = Path("readmit.db")
-RAG_PATH   = Path("rag_index.pkl")
-MODEL_PATH = Path("xgb_model.pkl")
-STATIC_DIR = Path("frontend/dist")
-METRICS_FILE = Path("metrics.json")
+BASE_DIR     = Path(__file__).resolve().parent
+DB_PATH      = BASE_DIR / "readmit.db"
+RAG_PATH     = BASE_DIR / "rag_index.pkl"
+MODEL_PATH   = BASE_DIR / "xgb_model.pkl"
+STATIC_DIR   = BASE_DIR / "frontend" / "dist"
+METRICS_FILE = BASE_DIR / "metrics.json"
 
 # ── Startup: load RAG index and ML Pipeline ───────────────────────────────────
 rag_index = {}
@@ -88,6 +89,16 @@ def rag_retrieve(query: str, top_k: int = 3, threshold: float = 0.05):
 # ═══════════════════════════════════════════════════════════════════════════════
 #  API Routes
 # ═══════════════════════════════════════════════════════════════════════════════
+
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "ok",
+        "db": DB_PATH.exists(),
+        "model": MODEL_PATH.exists(),
+        "rag": RAG_PATH.exists(),
+        "frontend": STATIC_DIR.exists(),
+    }
 
 # ── Worklist ──────────────────────────────────────────────────────────────────
 @app.get("/api/worklist")
@@ -1117,8 +1128,9 @@ if __name__ == "__main__":
     if not DB_PATH.exists():
         print("ERROR: readmit.db not found. Run: python train.py")
         raise SystemExit(1)
+    port = int(os.environ.get("PORT", 8000))
     print("\n" + "=" * 50)
     print("  Hospital Readmission Assistant is running!")
-    print("  Open in browser: http://localhost:8000")
+    print(f"  Listening on: http://0.0.0.0:{port}")
     print("=" * 50 + "\n")
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="info")
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
